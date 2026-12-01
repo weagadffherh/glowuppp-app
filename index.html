@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GLOWUP">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>GLOWUP</title>
+</head>
+<body>
+  <div id="lock" class="lock-screen">
+    <div class="lock-card">
+      <div class="brand-mark">G.</div>
+      <p class="eyebrow">YOUR PERSONAL RESET</p>
+      <h1>GLOWUP</h1>
+      <p id="lock-copy" class="muted">Create a private PIN to secure your space.</p>
+      <form id="pin-form">
+        <input id="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Enter 4–8 digit PIN" autocomplete="off" required>
+        <button class="primary" type="submit" id="pin-submit">Create PIN</button>
+      </form>
+      <p id="pin-error" class="error" aria-live="polite"></p>
+      <p class="tiny muted">Your entries are encrypted and stored in this browser on this device.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div>
+        <div class="brand-small">GLOWUP<span>®</span></div>
+        <div class="eyebrow" id="today-label">YOUR DAILY RESET</div>
+      </div>
+      <button id="lock-now" class="icon-button" aria-label="Lock app" title="Lock app">⌑</button>
+    </header>
+
+    <main>
+      <section id="dashboard" class="page active">
+        <div class="hero">
+          <p class="eyebrow">A LITTLE BETTER EVERY DAY</p>
+          <h1>Your glow-up<br><em>starts here.</em></h1>
+          <p class="muted">Small habits. Consistent progress.</p>
+          <div class="score-row">
+            <div><strong id="completion">0%</strong><span>DAILY COMPLETION</span></div>
+            <div class="score-track"><div id="completion-bar"></div></div>
+          </div>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">OVERVIEW</p><h2>Today at a glance</h2></div><span class="date-pill" id="date-pill"></span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">◉</span><p>Water</p><strong id="dash-water">0 ml</strong><small id="dash-water-goal">Goal: 2,000 ml</small></article>
+          <article class="stat-card"><span class="stat-icon">⌁</span><p>Steps</p><strong id="dash-steps">0</strong><small id="dash-steps-goal">Goal: 8,000 steps</small></article>
+          <article class="stat-card"><span class="stat-icon">✳</span><p>Workouts</p><strong id="dash-workouts">0</strong><small>Completed today</small></article>
+          <article class="stat-card"><span class="stat-icon">✓</span><p>Routines</p><strong id="dash-routines">0/0</strong><small>Tasks completed</small></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR CHECKLIST</p><h2>Daily essentials</h2></div><button class="text-button" data-go="routines">View all ↗</button></div>
+        <div id="dashboard-tasks" class="task-list"></div>
+        <div class="quote-card"><span>“</span><p>Consistency is more powerful than perfection.</p><small>YOUR DAILY REMINDER</small></div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR MOMENTUM</p><h2>This week's streak</h2></div><span class="date-pill" id="streak-label">0 day streak</span></div>
+        <div class="week-strip" id="week-strip"></div>
+        <div class="info-card"><strong>Daily check-in</strong><p>How are you feeling today?</p><div class="mood-row" id="mood-options"><button data-mood="Great">😁</button><button data-mood="Good">🙂</button><button data-mood="Okay">😐</button><button data-mood="Low">😕</button><button data-mood="Rough">😣</button></div><p id="mood-status" class="muted"></p></div>
+      </section>
+
+      <section id="routines" class="page">
+        <div class="page-intro"><p class="eyebrow">CARE FOR YOURSELF</p><h1>Your routines</h1><p class="muted">Build a routine that feels realistic and easy to repeat.</p></div>
+        <div class="routine-tabs">
+          <button class="chip active" data-routine="morning">Morning</button>
+          <button class="chip" data-routine="night">Night</button>
+          <button class="chip" data-routine="shower">Shower & hygiene</button>
+          <button class="chip" data-routine="haircare">Haircare</button>
+          <button class="chip" data-routine="oral">Oral care</button>
+          <button class="chip" data-routine="body">Body care</button>
+        </div>
+        <div id="routine-list" class="task-list"></div>
+        <div class="add-row"><input id="new-task" maxlength="55" placeholder="Add your own routine task"><button id="add-task" class="primary small">Add</button></div>
+        <p class="note">Drag the ⠿ handle to reorder your routine. Your changes save automatically.</p>
+      </section>
+
+      <section id="water" class="page">
+        <div class="page-intro"><p class="eyebrow">HYDRATION</p><h1>Drink up.</h1><p class="muted">Keep water nearby and drink regularly throughout the day.</p></div>
+        <div class="water-card">
+          <div class="water-ring" id="water-ring"><div><strong id="water-percent">0%</strong><span>OF DAILY GOAL</span></div></div>
+          <h2 id="water-total">0 ml</h2><p class="muted">Daily water intake</p>
+          <div class="water-actions"><button class="water-add" data-water="250">+250 ml</button><button class="water-add" data-water="500">+500 ml</button><button class="water-add" data-water="750">+750 ml</button></div>
+          <div class="goal-edit"><label for="water-goal">Daily goal (ml)</label><input id="water-goal" type="number" min="500" max="6000" step="250"><button id="save-water-goal" class="text-button">Save</button></div>
+        </div>
+        <p class="note">Your water goal is a flexible reminder, not a medical requirement. Needs vary with activity, weather and health.</p>
+      </section>
+
+      <section id="steps" class="page">
+        <div class="page-intro"><p class="eyebrow">DAILY MOVEMENT</p><h1>Get moving.</h1><p class="muted">Track your daily steps and build a walking habit.</p></div>
+        <div class="steps-card">
+          <div class="steps-number"><span>STEPS TODAY</span><strong id="steps-total">0</strong></div>
+          <div class="progress-line"><div id="steps-bar"></div></div>
+          <div class="between"><span id="steps-remaining">8,000 steps to go</span><span id="steps-goal-label">Goal: 8,000</span></div>
+          <div class="step-entry"><input id="steps-input" type="number" min="0" max="100000" placeholder="Enter today's steps"><button id="save-steps" class="primary">Update</button></div>
+          <div class="goal-edit"><label for="steps-goal">Daily step goal</label><input id="steps-goal" type="number" min="1000" max="30000" step="500"><button id="save-steps-goal" class="text-button">Save</button></div>
+          <div class="walk-entry"><h3>Log a walk</h3><div class="form-grid"><label>Duration (minutes)<input id="walk-minutes" type="number" min="1" max="600" placeholder="30"></label><label>Distance (km)<input id="walk-distance" type="number" min="0" max="100" step="0.1" placeholder="2.5"></label></div><button id="save-walk" class="primary">Save walk</button><p class="muted" id="walk-status"></p></div>
+          <div class="section-heading"><div><p class="eyebrow">WALK HISTORY</p><h2>Your walks</h2></div></div><div id="walk-history" class="task-list"></div>
+        </div>
+        <div class="info-card"><strong>Apple Health connection</strong><p>Automatic Apple Health syncing needs a native iPhone app or a supported iOS Shortcut. This first version uses manual entry; we can work on an automatic shortcut after the app is installed.</p></div>
+      </section>
+
+      <section id="exercise" class="page">
+        <div class="page-intro"><p class="eyebrow">STRENGTH & ENERGY</p><h1>Move with purpose.</h1><p class="muted">Choose a workout, complete it and log your progress.</p></div>
+        <div class="workout-list" id="workout-list"></div>
+        <section id="guided-workout" class="guided-workout hidden">
+          <div class="guided-head"><div><p class="eyebrow">FOLLOW ALONG</p><h2 id="guided-title">Workout</h2></div><button id="close-workout" class="icon-button" aria-label="Close workout">×</button></div>
+          <div class="exercise-progress"><div id="exercise-progress-bar"></div></div>
+          <p class="muted" id="exercise-count">Exercise 1 of 5</p>
+          <div class="exercise-demo" id="exercise-demo" aria-label="Animated exercise demonstration">
+            <svg viewBox="0 0 240 150" role="img" aria-label="Simple animated movement guide">
+              <line x1="18" y1="132" x2="222" y2="132" class="demo-floor" />
+              <g class="demo-figure" id="demo-figure"><circle cx="120" cy="28" r="11" class="demo-head"/><path d="M120 40 L120 82" class="demo-limb demo-torso"/><path d="M120 49 L91 70 L78 91" class="demo-limb demo-arm-left"/><path d="M120 49 L149 70 L162 91" class="demo-limb demo-arm-right"/><path d="M120 82 L99 108 L94 130" class="demo-limb demo-leg-left"/><path d="M120 82 L141 108 L146 130" class="demo-limb demo-leg-right"/></g>
+            </svg><span id="demo-caption">MOVEMENT PREVIEW</span>
+          </div>
+          <div class="exercise-focus">
+            <div class="exercise-number" id="exercise-number">01</div>
+            <h2 id="exercise-name">Bodyweight squats</h2>
+            <p id="exercise-instructions">Stand with feet about shoulder-width apart. Bend your knees and hips, then stand tall again.</p>
+            <div class="timer-display" id="timer-display">00:30</div>
+            <p class="muted" id="timer-caption">WORK TIME</p>
+          </div>
+          <div class="timer-actions">
+            <button id="timer-start" class="primary">Start timer</button>
+            <button id="timer-pause" class="secondary">Pause</button>
+            <button id="timer-skip" class="secondary">Skip / next</button>
+          </div>
+          <p class="note" id="workout-coach">Move slowly and focus on comfortable form. Stop if you feel pain, dizzy or unwell.</p>
+        </section>
+        <div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Today's workouts</h2></div></div>
+        <div id="workout-history" class="task-list"></div>
+      </section>
+
+      <section id="habits" class="page">
+        <div class="page-intro"><p class="eyebrow">SMALL WINS ADD UP</p><h1>Habit studio.</h1><p class="muted">Pick a few habits that make your days feel better.</p></div>
+        <div class="add-row"><input id="new-habit" maxlength="50" placeholder="Add a habit, e.g. read 10 minutes"><button id="add-habit" class="primary small">Add</button></div>
+        <div id="habit-list" class="task-list"></div>
+      </section>
+
+      <section id="sleep" class="page">
+        <div class="page-intro"><p class="eyebrow">REST IS PART OF THE PLAN</p><h1>Sleep studio.</h1><p class="muted">Log your sleep and build a calmer night routine.</p></div>
+        <div class="info-card"><label for="sleep-hours">Hours slept last night</label><div class="add-row"><input id="sleep-hours" type="number" min="0" max="24" step=".25" placeholder="e.g. 8"><button id="save-sleep" class="primary small">Save</button></div><p id="sleep-status" class="muted"></p></div>
+        <div class="info-card"><strong>Sleep quality check-in</strong><p>How restorative did your sleep feel?</p><div class="chip-row" id="sleep-quality"><button class="chip" data-quality="1">1 · Poor</button><button class="chip" data-quality="2">2</button><button class="chip" data-quality="3">3 · Okay</button><button class="chip" data-quality="4">4</button><button class="chip" data-quality="5">5 · Great</button></div><label for="sleep-wake">Wake-up feeling</label><select id="sleep-wake"><option>Choose one</option><option>Refreshed</option><option>Okay</option><option>Still tired</option><option>Groggy</option></select><label for="sleep-notes">Sleep notes</label><textarea id="sleep-notes" rows="3" maxlength="300" placeholder="What helped or interrupted your sleep?"></textarea><button id="save-sleep-checkin" class="primary">Save sleep check-in</button></div>
+        <div class="info-card"><strong>Wind-down studio</strong><p>Build a calm routine for the last 30–60 minutes of your day.</p><div id="winddown-list" class="check-stack"><label><input type="checkbox"> Dim lights and lower screen brightness</label><label><input type="checkbox"> Put tomorrow's essentials ready</label><label><input type="checkbox"> Brush teeth and wash face</label><label><input type="checkbox"> Read, stretch or listen to something calm</label><label><input type="checkbox"> Keep the room cool, dark and quiet</label><label><input type="checkbox"> Put phone away from the bed</label></div><button id="save-winddown" class="secondary">Save wind-down checklist</button><p id="winddown-status" class="muted"></p></div>
+        <div class="info-card"><strong>Bedtime planner</strong><p>Choose when you need to wake up and plan a wind-down reminder.</p><label for="wake-time">Wake-up time</label><input id="wake-time" type="time" value="07:00"><label for="sleep-target">Sleep target</label><select id="sleep-target"><option value="8">8 hours</option><option value="8.5">8.5 hours</option><option value="9">9 hours</option><option value="7.5">7.5 hours</option><option value="7">7 hours</option></select><button id="calculate-bedtime" class="primary">Calculate bedtime</button><p id="bedtime-result" class="muted"></p></div>
+        <div class="info-card"><strong>Sleep soundscape</strong><p>Choose a simple ambient sound while you relax. (Uses your device audio.)</p><div class="chip-row"><button class="chip" data-sound="rain">Rain</button><button class="chip" data-sound="ocean">Ocean</button><button class="chip" data-sound="silence">Silence</button></div><p id="sound-status" class="muted">No sound playing.</p></div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR LOG</p><h2>Recent sleep</h2></div></div><div id="sleep-history" class="task-list"></div>
+      </section>
+
+      <section id="journal" class="page">
+        <div class="page-intro"><p class="eyebrow">CLEAR YOUR HEAD</p><h1>Daily journal.</h1><p class="muted">A private space to reflect, plan and notice your wins.</p></div>
+        <div class="info-card"><label for="journal-entry">Today's reflection</label><textarea id="journal-entry" rows="7" maxlength="1500" placeholder="One thing I'm proud of today…"></textarea><button id="save-journal" class="primary">Save reflection</button><p id="journal-status" class="muted"></p></div>
+        <div class="section-heading"><div><p class="eyebrow">PAST ENTRIES</p><h2>Your reflections</h2></div></div><div id="journal-history" class="task-list"></div>
+      </section>
+
+      <section id="products" class="page">
+        <div class="page-intro"><p class="eyebrow">SMART SHOPPING</p><h1>Skincare shelf.</h1><p class="muted">Affordable, widely available options to research in Australia. Choose based on your skin's needs.</p></div>
+        <div class="filter-row">
+          <button class="chip active" data-filter="all">All</button><button class="chip" data-filter="cleanser">Cleansers</button><button class="chip" data-filter="moisturiser">Moisturisers</button><button class="chip" data-filter="sunscreen">Sunscreen</button>
+        </div>
+        <div id="product-list" class="product-list"></div>
+        <p class="note">Prices and stock change between Australian retailers. Check the current price at Chemist Warehouse, Priceline, supermarkets or the brand's official store. Introduce new products one at a time and patch test first.</p>
+      </section>
+
+      <section id="gym" class="page">
+        <div class="page-intro"><p class="eyebrow">PROGRESSIVE TRAINING</p><h1>Gym studio.</h1><p class="muted">Build plans, record sets and reps, and review your training over time.</p></div>
+        <div class="info-card"><strong>Create a workout plan</strong><div class="form-grid"><label>Plan name<input id="plan-name" maxlength="45" placeholder="Push day"></label><label>Exercise<input id="plan-exercise" maxlength="55" placeholder="Bench press"></label><label>Sets<input id="plan-sets" type="number" min="1" max="20" value="3"></label><label>Target reps<input id="plan-reps" type="number" min="1" max="100" value="10"></label></div><button id="save-plan" class="primary">Save exercise to plan</button></div>
+        <div class="section-heading"><div><p class="eyebrow">SAVED PLANS</p><h2>Your routines</h2></div></div><div id="custom-plans" class="task-list"></div>
+        <div class="info-card"><strong>Log a gym set</strong><div class="form-grid"><label>Exercise<input id="log-exercise" placeholder="Squat"></label><label>Weight (kg)<input id="log-weight" type="number" min="0" max="1000" step="0.5" placeholder="40"></label><label>Sets<input id="log-sets" type="number" min="1" max="30" value="3"></label><label>Reps per set<input id="log-reps" type="number" min="1" max="200" value="8"></label></div><button id="save-gym-log" class="primary">Log performance</button></div>
+        <div class="section-heading"><div><p class="eyebrow">TRAINING HISTORY</p><h2>Performance log</h2></div></div><div id="gym-history" class="task-list"></div>
+      </section>
+      <section id="nutrition" class="page">
+        <div class="page-intro"><p class="eyebrow">FUEL YOUR DAY</p><h1>Nutrition studio.</h1><p class="muted">Log meals and estimate macros. Food-photo analysis is a preview until an AI vision service is connected.</p></div>
+        <div class="stats-grid"><article class="stat-card"><p>Calories</p><strong id="nutrition-cal">0</strong></article><article class="stat-card"><p>Protein</p><strong id="nutrition-protein">0 g</strong></article><article class="stat-card"><p>Carbs</p><strong id="nutrition-carbs">0 g</strong></article><article class="stat-card"><p>Fat</p><strong id="nutrition-fat">0 g</strong></article></div>
+        <div class="info-card"><strong>Food scanner</strong><p>Choose a meal photo to attach to your food log. The app does not identify foods or calculate nutrition from the photo yet.</p><input id="food-photo" type="file" accept="image/*" capture="environment"><img id="food-preview" class="photo-preview hidden" alt="Selected meal preview"><label for="food-estimate">Quick nutrition estimate</label><select id="food-estimate"><option value="">Choose a common food</option><option value="banana">1 medium banana</option><option value="egg">1 large egg</option><option value="chicken">100g cooked chicken breast</option><option value="rice">1 cup cooked white rice</option><option value="oats">40g rolled oats</option><option value="yogurt">170g plain Greek yoghurt</option><option value="toast">1 slice wholemeal toast</option></select><button id="estimate-food" class="secondary">Fill estimated macros</button><p class="muted">Typical estimates only; brands, portions and preparation change values.</p></div>
+        <div class="info-card"><strong>Log a meal</strong><div class="form-grid"><label>Meal / food<input id="meal-name" placeholder="Chicken rice bowl"></label><label>Calories (kcal)<input id="meal-cal" type="number" min="0" max="10000" placeholder="550"></label><label>Protein (g)<input id="meal-protein" type="number" min="0" max="500" placeholder="35"></label><label>Carbs (g)<input id="meal-carbs" type="number" min="0" max="1000" placeholder="60"></label><label>Fat (g)<input id="meal-fat" type="number" min="0" max="500" placeholder="15"></label></div><button id="save-meal" class="primary">Add meal</button></div><div class="section-heading"><div><p class="eyebrow">TODAY'S FOOD</p><h2>Meal log</h2></div></div><div id="meal-history" class="task-list"></div>
+      </section>
+      <section id="appearance" class="page">
+        <div class="page-intro"><p class="eyebrow">PRESENTATION LAB</p><h1>Appearance lab.</h1><p class="muted">Private photo previews and structured self-review. No photos leave your device; automated AI feedback needs an AI service.</p></div>
+        <div class="info-card"><strong>Physique progress scan</strong><p>Take a consistent progress photo if you want. Compare posture, lighting and overall progress over time — not against someone else's body.</p><input id="physique-photo" type="file" accept="image/*" capture="environment"><img id="physique-preview" class="photo-preview hidden" alt="Physique photo preview"><div class="check-stack"><label><input type="checkbox"> Similar lighting and distance</label><label><input type="checkbox"> Relaxed, natural stance</label><label><input type="checkbox"> Comparing only with my own previous photos</label></div></div>
+        <div class="info-card"><strong>Side-profile posture review</strong><input id="posture-photo" type="file" accept="image/*" capture="environment"><img id="posture-preview" class="photo-preview hidden" alt="Posture photo preview"><div class="check-stack"><label><input type="checkbox"> Head feels balanced over shoulders</label><label><input type="checkbox"> Shoulders feel relaxed, not forced back</label><label><input type="checkbox"> Knees and hips feel comfortable</label></div><p class="muted">A photo checklist is not a medical posture assessment. Seek a physio for pain or persistent concerns.</p></div>
+        <div class="info-card"><strong>Outfit rating & colour coordination</strong><input id="outfit-photo" type="file" accept="image/*"><img id="outfit-preview" class="photo-preview hidden" alt="Outfit photo preview"><div class="form-grid"><label>Fit<select id="outfit-fit"><option>Comfortable</option><option>Too loose</option><option>Too tight</option><option>Good proportions</option></select></label><label>Colour palette<select id="outfit-colour"><option>Neutral</option><option>Monochrome</option><option>Complementary</option><option>Not sure</option></select></label></div><button id="rate-outfit" class="primary">Get styling checklist</button><p id="outfit-feedback" class="muted"></p></div>
+        <div class="info-card"><strong>Presentation improvements</strong><div class="check-stack"><label><input type="checkbox"> Clothes clean and in good condition</label><label><input type="checkbox"> Hair styled in a way I like</label><label><input type="checkbox"> Comfortable, well-fitting shoes</label><label><input type="checkbox"> Simple colour combination</label><label><input type="checkbox"> Good personal hygiene</label></div></div>
+      </section>
+      <section id="coach" class="page">
+        <div class="page-intro"><p class="eyebrow">MINDSET & MOMENTUM</p><h1>AI coach studio.</h1><p class="muted">Guided self-improvement tools and practical prompts. Personal AI replies require connecting an AI provider.</p></div>
+        <div class="info-card"><strong>Daily plan builder</strong><label for="plan-focus">Today's focus</label><select id="plan-focus"><option>Balanced day</option><option>Fitness and movement</option><option>Study and focus</option><option>Confidence and social skills</option><option>Rest and recovery</option></select><button id="build-daily-plan" class="primary">Build my daily plan</button><div id="daily-plan-result" class="check-stack"></div></div>
+        <div class="info-card"><strong>Confidence practice</strong><p>Choose one small social challenge for today.</p><div class="check-stack"><label><input type="checkbox"> Make eye contact and smile naturally</label><label><input type="checkbox"> Start one low-pressure conversation</label><label><input type="checkbox"> Ask someone a genuine question</label><label><input type="checkbox"> Speak clearly without rushing</label></div></div>
+        <div class="info-card"><strong>Voice practice</strong><p>Read a paragraph aloud, focus on pace and clarity, then record yourself if comfortable.</p><textarea id="voice-prompt" rows="3">I can speak calmly, clearly and confidently. I don't need to rush.</textarea><button id="voice-practice" class="secondary">Start 60-second practice</button><p id="voice-status" class="muted"></p></div>
+        <div class="info-card"><strong>Evening review</strong><textarea id="evening-review" rows="4" placeholder="What went well? What can I make easier tomorrow?"></textarea><button id="save-evening-review" class="primary">Save evening review</button><p id="evening-status" class="muted"></p></div>
+      </section>
+      <section id="focus" class="page">
+        <div class="page-intro"><p class="eyebrow">PROTECT YOUR ATTENTION</p><h1>Focus mode.</h1><p class="muted">A focus timer and small challenges to reduce mindless scrolling. A website cannot block other iPhone apps.</p></div>
+        <div class="info-card"><strong>Focus session</strong><div class="form-grid"><label>Minutes<input id="focus-minutes" type="number" min="1" max="180" value="25"></label><label>Break (minutes)<input id="focus-break" type="number" min="1" max="60" value="5"></label></div><div class="timer-display" id="focus-clock">25:00</div><button id="focus-start" class="primary">Start focus</button> <button id="focus-reset" class="secondary">Reset</button><p id="focus-status" class="muted">Put your phone on Do Not Disturb and focus on one task.</p></div>
+        <div class="info-card"><strong>Discipline challenges</strong><div class="check-stack"><label><input type="checkbox"> 10 comfortable push-ups (or wall push-ups)</label><label><input type="checkbox"> 60 seconds of slow breathing</label><label><input type="checkbox"> 15 minutes without social media</label><label><input type="checkbox"> Put phone away during one meal</label><label><input type="checkbox"> Complete one task before opening entertainment apps</label></div><p class="muted">GLOWUP cannot lock or block other apps from a browser. Use iPhone Screen Time / Focus settings for system-level limits.</p></div>
+      </section>
+      <section id="insights" class="page">
+        <div class="page-intro"><p class="eyebrow">YOUR PATTERNS</p><h1>Weekly insights.</h1><p class="muted">A gentle look at your consistency, not a score to stress over.</p></div>
+        <div class="stats-grid"><article class="stat-card"><p>Current streak</p><strong id="insight-streak">0 days</strong></article><article class="stat-card"><p>Workouts logged</p><strong id="insight-workouts">0</strong></article><article class="stat-card"><p>Habits checked</p><strong id="insight-habits">0</strong></article><article class="stat-card"><p>Journal days</p><strong id="insight-journal">0</strong></article></div>
+        <div class="info-card"><strong>Weekly reflection</strong><p id="weekly-reflection">Your weekly summary will appear as you use GLOWUP.</p></div>
+      </section>
+
+      <section id="reminders" class="page">
+        <div class="page-intro"><p class="eyebrow">STAY ON TRACK</p><h1>Your reminders.</h1><p class="muted">Choose gentle nudges for routines, hydration and winding down.</p></div>
+        <div class="info-card"><strong>Notification permission</strong><p id="notification-status">Allow notifications to receive reminders while GLOWUP is open.</p><button id="enable-notifications" class="primary">Enable notifications</button></div>
+        <div class="reminder-list" id="reminder-list"></div>
+        <div class="add-row"><input id="reminder-label" maxlength="40" placeholder="New reminder name"><input id="reminder-time" type="time" value="18:00"><button id="add-reminder" class="primary small">Add</button></div>
+        <p class="note">On iPhone, install GLOWUP to your Home Screen and allow notifications. This version checks reminders while the app is open. Reliable delivery when it is closed requires a push service or a native app.</p>
+      </section>
+
+      <section id="tools" class="page">
+        <div class="page-intro"><p class="eyebrow">YOUR PERSONAL SPACE</p><h1>More tools.</h1><p class="muted">Back up your data and make GLOWUP work your way.</p></div>
+        <div class="info-card"><strong>Encrypted backup</strong><p>Export a backup of your encrypted GLOWUP data. Keep it somewhere private.</p><button id="export-backup" class="primary">Export backup</button><label class="file-label" for="import-backup">Restore a backup</label><input id="import-backup" type="file" accept="application/json"></div>
+        <div class="info-card"><strong>Personal goals</strong><p>Write one thing you want to focus on this week.</p><textarea id="weekly-goal" rows="3" maxlength="180" placeholder="e.g. Keep my night routine simple…"></textarea><button id="save-weekly-goal" class="primary">Save weekly goal</button><p id="goal-status" class="muted"></p></div>
+        <div class="info-card"><strong>Quick reset</strong><p>Take a minute to breathe, stretch your shoulders and reset your focus.</p><button id="breathing-start" class="secondary">Start 1-minute breathing guide</button><div id="breathing-guide" class="breathing-guide hidden">Breathe in…</div></div>
+      </section>
+
+      <section id="progress" class="page">
+        <div class="page-intro"><p class="eyebrow">YOUR JOURNEY</p><h1>Progress, not pressure.</h1><p class="muted">A snapshot of the habits you're building.</p></div>
+        <div class="stats-grid">
+          <article class="stat-card"><p>Water today</p><strong id="progress-water">0 ml</strong></article>
+          <article class="stat-card"><p>Steps today</p><strong id="progress-steps">0</strong></article>
+          <article class="stat-card"><p>Workouts today</p><strong id="progress-workouts">0</strong></article>
+          <article class="stat-card"><p>Tasks today</p><strong id="progress-tasks">0%</strong></article>
+        </div>
+        <div class="info-card"><strong>Your data stays on this device</strong><p>This starter app stores encrypted app data in this browser. Clearing browser data or forgetting your PIN can make your saved data unrecoverable. Export/backup features can be added next.</p></div>
+        <button id="reset-data" class="danger-button">Reset all app data</button>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="dashboard"><span>⌂</span><small>Home</small></button>
+      <button class="nav-item" data-page="routines"><span>✓</span><small>Routines</small></button>
+      <button class="nav-item" data-page="water"><span>◉</span><small>Water</small></button>
+      <button class="nav-item" data-page="steps"><span>⌁</span><small>Steps</small></button>
+      <button class="nav-item" data-page="exercise"><span>✳</span><small>Fitness</small></button>
+      <button class="nav-item" data-page="products"><span>◇</span><small>Shop</small></button>
+      <button class="nav-item" data-page="habits"><span>✦</span><small>Habits</small></button>
+      <button class="nav-item" data-page="sleep"><span>☾</span><small>Sleep</small></button>
+      <button class="nav-item" data-page="journal"><span>▤</span><small>Journal</small></button>
+      <button class="nav-item" data-page="insights"><span>▥</span><small>Insights</small></button>
+      <button class="nav-item" data-page="reminders"><span>♧</span><small>Remind</small></button>
+      <button class="nav-item" data-page="tools"><span>⚙</span><small>Tools</small></button>
+      <button class="nav-item" data-page="progress"><span>↗</span><small>Progress</small></button>
+      <button class="nav-item" data-page="gym"><span>▣</span><small>Gym</small></button>
+      <button class="nav-item" data-page="nutrition"><span>◍</span><small>Food</small></button>
+      <button class="nav-item" data-page="appearance"><span>◇</span><small>Looks</small></button>
+      <button class="nav-item" data-page="coach"><span>✧</span><small>Coach</small></button>
+      <button class="nav-item" data-page="focus"><span>◷</span><small>Focus</small></button>
+    </nav>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
