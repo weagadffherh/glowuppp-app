@@ -303,3 +303,58 @@ const calcBed=document.querySelector('#calculate-bedtime');if(calcBed)calcBed.ad
 document.querySelectorAll('[data-sound]').forEach(b=>b.addEventListener('click',()=>{document.querySelector('#sound-status').textContent=b.dataset.sound==='silence'?'Silence selected — enjoy a quiet reset.':`${b.dataset.sound[0].toUpperCase()+b.dataset.sound.slice(1)} selected. Ambient audio playback can be added in a later audio update.`;}));
 let focusTicker=null,focusLeft=1500;const focusClock=document.querySelector('#focus-clock');function showFocus(){if(focusClock)focusClock.textContent=fmtTime(focusLeft);}const focusStart=document.querySelector('#focus-start');if(focusStart)focusStart.addEventListener('click',()=>{if(focusTicker)return;focusLeft=Math.max(60,(+document.querySelector('#focus-minutes').value||25)*60);showFocus();document.querySelector('#focus-status').textContent='Focus session running. One task at a time.';focusTicker=setInterval(()=>{focusLeft--;showFocus();if(focusLeft<=0){clearInterval(focusTicker);focusTicker=null;document.querySelector('#focus-status').textContent='Focus session complete. Take a short break.';if('Notification'in window&&Notification.permission==='granted')new Notification('GLOWUP',{body:'Focus session complete — take a short break.'});}},1000);});const focusReset=document.querySelector('#focus-reset');if(focusReset)focusReset.addEventListener('click',()=>{if(focusTicker)clearInterval(focusTicker);focusTicker=null;focusLeft=Math.max(60,(+document.querySelector('#focus-minutes').value||25)*60);showFocus();document.querySelector('#focus-status').textContent='Timer reset.';});
 const estimateFood=document.querySelector('#estimate-food');if(estimateFood)estimateFood.addEventListener('click',()=>{const values={banana:[105,1.3,27,0.4],egg:[72,6.3,0.4,4.8],chicken:[165,31,0,3.6],rice:[205,4.3,45,0.4],oats:[152,5.3,27,2.7],yogurt:[100,17,6,0.7],toast:[90,4,16,1.2]};const v=values[document.querySelector('#food-estimate').value];if(!v){alert('Choose a food first.');return;}['meal-cal','meal-protein','meal-carbs','meal-fat'].forEach((id,i)=>document.getElementById(id).value=v[i]);if(!document.querySelector('#meal-name').value)document.querySelector('#meal-name').value=document.querySelector('#food-estimate').selectedOptions[0].textContent;});
+
+
+// GLOWUP AI connection — requests go through the Cloudflare Worker; the API key stays server-side.
+const GLOWUP_AI_ENDPOINT = 'https://glowup-ai.enzoaktree.workers.dev/api/analyze';
+async function glowupAI(task, prompt, file, resultId, button) {
+  const output = document.getElementById(resultId);
+  if (!output) return;
+  const original = button?.textContent || 'Analyse with AI';
+  if (button) { button.disabled = true; button.textContent = 'Analysing…'; }
+  output.textContent = 'Sending your request securely to GLOWUP AI…';
+  try {
+    let image = '';
+    if (file) {
+      if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
+      if (file.size > 4 * 1024 * 1024) throw new Error('Please choose an image smaller than 4 MB.');
+      image = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Could not read that image.'));
+        reader.readAsDataURL(file);
+      });
+    }
+    const response = await fetch(GLOWUP_AI_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task, prompt: prompt || '', image })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || `AI request failed (${response.status}).`);
+    output.textContent = payload.answer || 'No answer was returned.';
+  } catch (error) {
+    output.textContent = `Couldn't complete the AI request: ${error.message}`;
+  } finally {
+    if (button) { button.disabled = false; button.textContent = original; }
+  }
+}
+function bindAIPhoto(buttonId, inputId, task, resultId, promptFn) {
+  const button = document.getElementById(buttonId);
+  if (!button) return;
+  button.addEventListener('click', () => {
+    const file = document.getElementById(inputId)?.files?.[0];
+    if (!file) { document.getElementById(resultId).textContent = 'Choose a photo first.'; return; }
+    glowupAI(task, promptFn ? promptFn() : '', file, resultId, button);
+  });
+}
+bindAIPhoto('scan-food-ai', 'food-photo', 'food', 'food-ai-result', () => 'Identify the foods and estimate nutrition for the visible portion.');
+bindAIPhoto('scan-physique-ai', 'physique-photo', 'physique', 'physique-ai-result', () => 'Give supportive observations about visible training progress. Avoid body-fat estimates or attractiveness judgments.');
+bindAIPhoto('scan-posture-ai', 'posture-photo', 'posture', 'posture-ai-result', () => 'Describe only visible posture patterns and offer gentle general suggestions. This is not a medical assessment.');
+bindAIPhoto('scan-outfit-ai', 'outfit-photo', 'outfit', 'outfit-ai-result', () => `Please review outfit colour coordination and styling. My fit preference: ${document.getElementById('outfit-fit')?.value || 'unspecified'}. Palette: ${document.getElementById('outfit-colour')?.value || 'unspecified'}.`);
+const askCoach = document.getElementById('ask-ai-coach');
+if (askCoach) askCoach.addEventListener('click', () => {
+  const prompt = document.getElementById('ai-coach-prompt')?.value.trim();
+  if (!prompt) { document.getElementById('ai-coach-result').textContent = 'Type a question first.'; return; }
+  glowupAI('coach', prompt, null, 'ai-coach-result', askCoach);
+});
